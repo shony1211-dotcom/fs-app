@@ -1,0 +1,36 @@
+{
+  "name": "financial-statement-visualizer",
+  "version": "1.0.0",
+  "description": "Open Dart API를 사용한 재무제표 시각화 웹 애플리케이션",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "build": "echo 'No build step required'",
+    "vercel-build": "echo 'Vercel build complete'"
+  },
+  "keywords": [
+    "open-dart",
+    "korea",
+    "finance",
+    "financial-statements",
+    "visualization",
+    "web-app"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.17.2",
+    "axios": "^1.6.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}

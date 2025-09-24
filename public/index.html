@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 재무제표 시각화 대시보드</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'ui-sans-serif', 'system-ui'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen font-sans">
+    <!-- 네비게이션 바 -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                            FinanceViz
+                        </h1>
+                        <p class="text-xs text-slate-500">재무제표 시각화 플랫폼</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-2 text-sm text-slate-600">
+                        <i class="fas fa-database text-blue-500"></i>
+                        <span>Open DART API</span>
+                    </div>
+                    <button class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i class="fas fa-cog text-slate-500"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 space-y-8">
+        <!-- 히어로 섹션 -->
+        <section class="text-center py-12">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent mb-6">
+                    스마트한 재무분석의 시작
+                </h2>
+                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                    AI가 도와주는 인텔리전트 재무데이터 분석으로 기업의 숨겨진 인사이트를 발견하세요
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 text-sm">
+                    <div class="flex items-center space-x-2 bg-white/60 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-200">
+                        <i class="fas fa-rocket text-blue-500"></i>
+                        <span>실시간 데이터</span>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-white/60 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-200">
+                        <i class="fas fa-brain text-purple-500"></i>
+                        <span>AI 분석</span>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-white/60 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-200">
+                        <i class="fas fa-chart-bar text-green-500"></i>
+                        <span>인터랙티브 차트</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 회사 검색 카드 -->
+        <section class="relative z-40">
+            <div class="glass-card p-8 rounded-2xl border border-white/20">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-search text-white text-sm"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-800">기업 검색</h3>
+                </div>
+                
+                <div class="relative search-container">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="companySearch" 
+                            placeholder="회사명을 입력하세요 (예: 삼성전자, LG화학, SK하이닉스)"
+                            class="w-full px-6 py-4 text-lg bg-white/70 backdrop-blur-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 shadow-sm hover:shadow-md pl-12"
+                        >
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                    
+                    <!-- 검색 결과 드롭다운 -->
+                    <div id="searchResults" class="hidden absolute z-50 w-full bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl shadow-xl mt-2 max-h-80 overflow-y-auto">
+                    </div>
+                </div>
+
+                <!-- 선택된 회사 정보 -->
+                <div id="selectedCompany" class="hidden mt-6">
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-xl p-6">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <i class="fas fa-building text-blue-600"></i>
+                            <h4 class="font-semibold text-blue-800">선택된 기업</h4>
+                        </div>
+                        <div id="companyInfo" class="text-slate-700"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 조회 조건 카드 -->
+        <section class="glass-card p-8 rounded-2xl border border-white/20 relative z-10">
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-8 h-8 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-sliders-h text-white text-sm"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-800">분석 조건</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-700">
+                        <i class="fas fa-calendar-alt mr-2 text-blue-500"></i>사업연도
+                    </label>
+                    <select id="businessYear" class="w-full px-4 py-3 bg-white/70 backdrop-blur-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 transition-all">
+                        <option value="">연도 선택</option>
+                    </select>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-700">
+                        <i class="fas fa-file-alt mr-2 text-purple-500"></i>보고서 유형
+                    </label>
+                    <select id="reportType" class="w-full px-4 py-3 bg-white/70 backdrop-blur-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 transition-all">
+                        <option value="">보고서 선택</option>
+                        <option value="11011">📋 사업보고서 (연간)</option>
+                        <option value="11012">📊 반기보고서</option>
+                        <option value="11013">📈 1분기보고서</option>
+                        <option value="11014">📉 3분기보고서</option>
+                    </select>
+                </div>
+                
+                <div class="md:col-span-2 flex items-end">
+                    <button 
+                        id="fetchDataBtn" 
+                        class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-3 rounded-lg hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none flex items-center justify-center space-x-2"
+                        disabled
+                    >
+                        <i class="fas fa-analytics"></i>
+                        <span>AI 재무분석 시작</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 로딩 상태 -->
+        <div id="loadingSection" class="hidden">
+            <div class="glass-card p-12 rounded-2xl border border-white/20 text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mb-6">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                </div>
+                <h3 class="text-xl font-semibold text-slate-800 mb-2">AI가 재무데이터를 분석 중입니다</h3>
+                <p class="text-slate-600">잠시만 기다려주세요...</p>
+                <div class="mt-6 w-full bg-slate-200 rounded-full h-2">
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full animate-pulse w-3/4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 에러 메시지 -->
+        <div id="errorSection" class="hidden">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-red-800 font-semibold">분석 중 오류가 발생했습니다</h3>
+                        <p id="errorMessage" class="text-red-600 text-sm mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 차트 대시보드 -->
+        <section id="chartsSection" class="hidden space-y-8">
+            <!-- 대시보드 헤더 -->
+            <div class="glass-card p-6 rounded-2xl border border-white/20">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                            재무 대시보드
+                        </h2>
+                        <p class="text-slate-600 mt-1">AI가 분석한 재무 인사이트</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="aiAnalysisBtn" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                            <i class="fas fa-brain mr-2"></i>AI 재무분석
+                        </button>
+                        <button class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
+                            <i class="fas fa-download mr-2"></i>리포트 다운로드
+                        </button>
+                        <button class="px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors">
+                            <i class="fas fa-share-alt mr-2"></i>공유
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 분석 섹션 -->
+            <div id="aiAnalysisSection" class="hidden glass-card p-8 rounded-2xl border border-white/20">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-brain text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">AI 재무분석</h3>
+                        <p class="text-slate-600 text-sm">Powered by Google Gemini</p>
+                    </div>
+                </div>
+
+                <!-- 분석 타입 선택 -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-700 mb-3">분석 유형 선택</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button class="analysis-type-btn active" data-type="comprehensive">
+                            <i class="fas fa-chart-line mr-2"></i>종합분석
+                        </button>
+                        <button class="analysis-type-btn" data-type="strength">
+                            <i class="fas fa-thumbs-up mr-2"></i>강점분석
+                        </button>
+                        <button class="analysis-type-btn" data-type="risk">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>리스크분석
+                        </button>
+                        <button class="analysis-type-btn" data-type="investment">
+                            <i class="fas fa-coins mr-2"></i>투자분석
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 분석 버튼 -->
+                <div class="mb-6">
+                    <button id="startAnalysisBtn" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-xl hover:from-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-lg font-semibold">
+                        <i class="fas fa-magic mr-3"></i>AI 재무분석 시작하기
+                    </button>
+                </div>
+
+                <!-- 로딩 상태 -->
+                <div id="aiLoadingState" class="hidden text-center py-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mb-4">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                    </div>
+                    <h4 class="text-lg font-semibold text-slate-800 mb-2">AI가 재무데이터를 분석하고 있습니다</h4>
+                    <p class="text-slate-600">전문가 수준의 인사이트를 생성 중...</p>
+                </div>
+
+                <!-- 분석 결과 -->
+                <div id="aiAnalysisResult" class="hidden">
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i class="fas fa-sparkles text-purple-600 text-lg"></i>
+                            <h4 class="text-lg font-semibold text-purple-800">AI 분석 결과</h4>
+                            <span id="analysisTimestamp" class="text-sm text-purple-600 bg-purple-100 px-3 py-1 rounded-full"></span>
+                        </div>
+                        <div id="analysisContent" class="prose prose-slate max-w-none">
+                            <!-- AI 분석 내용이 여기에 표시됩니다 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 에러 메시지 -->
+                <div id="aiErrorMessage" class="hidden bg-red-50 border border-red-200 rounded-xl p-4">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-exclamation-circle text-red-500"></i>
+                        <div>
+                            <h4 class="text-red-800 font-semibold">분석 오류</h4>
+                            <p id="aiErrorText" class="text-red-600 text-sm mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 재무상태표 섹션 -->
+            <div class="glass-card p-8 rounded-2xl border border-white/20">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-balance-scale text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">재무상태표 분석</h3>
+                        <p class="text-slate-600 text-sm">Balance Sheet Analysis</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white/60 backdrop-blur-sm p-6 rounded-xl border border-slate-200">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i class="fas fa-chart-pie mr-2 text-blue-500"></i>자산 구성
+                        </h4>
+                        <div class="chart-container-small">
+                            <canvas id="assetsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white/60 backdrop-blur-sm p-6 rounded-xl border border-slate-200">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i class="fas fa-chart-pie mr-2 text-purple-500"></i>부채 및 자본
+                        </h4>
+                        <div class="chart-container-small">
+                            <canvas id="liabilitiesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/60 backdrop-blur-sm p-6 rounded-xl border border-slate-200">
+                    <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-line mr-2 text-green-500"></i>연도별 추이 분석
+                    </h4>
+                    <div class="chart-container-medium">
+                        <canvas id="balanceSheetTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 손익계산서 섹션 -->
+            <div class="glass-card p-8 rounded-2xl border border-white/20">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-dollar-sign text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">손익계산서 분석</h3>
+                        <p class="text-slate-600 text-sm">Income Statement Analysis</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white/60 backdrop-blur-sm p-6 rounded-xl border border-slate-200">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i class="fas fa-chart-bar mr-2 text-green-500"></i>수익성 지표
+                        </h4>
+                        <div class="chart-container-small">
+                            <canvas id="profitabilityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white/60 backdrop-blur-sm p-6 rounded-xl border border-slate-200">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i class="fas fa-chart-line mr-2 text-yellow-500"></i>매출 및 이익 추이
+                        </h4>
+                        <div class="chart-container-small">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 재무지표 테이블 -->
+            <div class="glass-card p-8 rounded-2xl border border-white/20">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-table text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">주요 재무지표</h3>
+                        <p class="text-slate-600 text-sm">Key Financial Metrics</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white/60 backdrop-blur-sm rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table id="financialTable" class="w-full">
+                            <thead class="bg-slate-50/80 backdrop-blur-sm">
+                                <tr>
+                                    <th class="px-6 py-4 text-left font-semibold text-slate-700">계정과목</th>
+                                    <th class="px-6 py-4 text-right font-semibold text-slate-700">당기</th>
+                                    <th class="px-6 py-4 text-right font-semibold text-slate-700">전기</th>
+                                    <th class="px-6 py-4 text-right font-semibold text-slate-700">전전기</th>
+                                    <th class="px-6 py-4 text-right font-semibold text-slate-700">증감률</th>
+                                </tr>
+                            </thead>
+                            <tbody id="financialTableBody" class="divide-y divide-slate-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white/60 backdrop-blur-md border-t border-slate-200/60 mt-20">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-3 mb-4 md:mb-0">
+                    <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-slate-800">FinanceViz</p>
+                        <p class="text-xs text-slate-500">Powered by Open DART API</p>
+                    </div>
+                </div>
+                <div class="text-center text-slate-600 text-sm">
+                    <p>© 2024 FinanceViz. Made with ❤️ for better financial insights.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
