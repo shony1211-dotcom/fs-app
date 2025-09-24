@@ -534,3 +534,235 @@ section {
         color: #fff;
     }
 }
+
+/* 재무상태표 박스 시각화 스타일 */
+.balance-sheet-box-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4rem;
+    min-height: 400px;
+    padding: 2rem 1rem;
+    margin: 1rem 0;
+}
+
+.balance-sheet-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 200px;
+}
+
+.balance-sheet-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #374151;
+}
+
+.balance-sheet-box {
+    position: relative;
+    width: 100%;
+    min-width: 180px;
+    max-width: 250px;
+    border-radius: 12px;
+    border: 2px solid;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    backdrop-filter: blur(15px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    animation: boxAppear 0.8s ease-out;
+}
+
+.balance-sheet-box:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* 자산 박스 스타일 */
+.assets-box {
+    border-color: #3b82f6;
+    background: linear-gradient(135deg, 
+        rgba(59, 130, 246, 0.1), 
+        rgba(147, 197, 253, 0.05));
+}
+
+.assets-box:hover {
+    border-color: #2563eb;
+    background: linear-gradient(135deg, 
+        rgba(59, 130, 246, 0.15), 
+        rgba(147, 197, 253, 0.08));
+}
+
+/* 부채 박스 스타일 */
+.liabilities-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.liabilities-box {
+    border-color: #ef4444;
+    background: linear-gradient(135deg, 
+        rgba(239, 68, 68, 0.1), 
+        rgba(252, 165, 165, 0.05));
+    margin-bottom: 1rem;
+}
+
+.liabilities-box:hover {
+    border-color: #dc2626;
+    background: linear-gradient(135deg, 
+        rgba(239, 68, 68, 0.15), 
+        rgba(252, 165, 165, 0.08));
+}
+
+/* 자본 박스 스타일 */
+.equity-box {
+    border-color: #10b981;
+    background: linear-gradient(135deg, 
+        rgba(16, 185, 129, 0.1), 
+        rgba(110, 231, 183, 0.05));
+}
+
+.equity-box:hover {
+    border-color: #059669;
+    background: linear-gradient(135deg, 
+        rgba(16, 185, 129, 0.15), 
+        rgba(110, 231, 183, 0.08));
+}
+
+/* 박스 내부 텍스트 스타일 */
+.box-label {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.box-amount {
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+    overflow: hidden;
+}
+
+.box-amount-main {
+    font-size: 1.5rem;
+    color: #1f2937;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.25rem;
+}
+
+.box-amount-sub {
+    font-size: 1rem;
+    opacity: 0.7;
+    white-space: nowrap;
+}
+
+/* 등식 표시 */
+.equation-symbol {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 1rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    animation: pulseSymbol 2s ease-in-out infinite;
+}
+
+/* 애니메이션 */
+@keyframes boxAppear {
+    from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes pulseSymbol {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .balance-sheet-box-container {
+        flex-direction: column;
+        gap: 2rem;
+        align-items: center;
+        min-height: auto;
+        padding: 1rem;
+    }
+    
+    .balance-sheet-side {
+        min-width: auto;
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .equation-symbol {
+        transform: rotate(90deg);
+        font-size: 2rem;
+        width: 50px;
+        height: 50px;
+        margin: 1rem 0;
+    }
+    
+    .box-amount-main {
+        font-size: 1.75rem;
+    }
+    
+    .liabilities-section {
+        width: 100%;
+    }
+}
+
+/* 금액 포맷팅 색상 */
+.amount-positive {
+    color: #059669;
+}
+
+.amount-negative {
+    color: #dc2626;
+}
+
+.amount-neutral {
+    color: #374151;
+}

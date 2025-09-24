@@ -320,6 +320,9 @@ class FinancialVisualizer {
         
         // 연도별 추이 차트
         this.createBalanceSheetTrendChart(bs);
+        
+        // 박스 시각화 생성
+        this.createBalanceSheetBoxVisualization(bs.current);
     }
 
     /**
@@ -474,6 +477,152 @@ class FinancialVisualizer {
                     duration: 1500,
                     easing: 'easeOutCubic'
                 }
+            }
+        });
+    }
+
+    /**
+     * 재무상태표 박스 시각화 생성
+     */
+    createBalanceSheetBoxVisualization(data) {
+        const container = document.getElementById('balanceSheetBoxChart');
+        
+        // 주요 재무 데이터 추출
+        const assets = data['자산총계'] || 0;
+        const liabilities = data['부채총계'] || 0;
+        const equity = data['자본총계'] || 0;
+        const total = liabilities + equity;
+        
+        // 퍼센트 계산
+        const liabilitiesPercent = total > 0 ? ((liabilities / total) * 100).toFixed(1) : 0;
+        const equityPercent = total > 0 ? ((equity / total) * 100).toFixed(1) : 0;
+        
+        // 고정 높이 설정 (완전 대칭)
+        const totalHeight = 350;
+        
+        // 부채와 자본의 높이를 비율에 따라 계산 (최소 높이 보장)
+        const minBoxHeight = 80; // 최소 박스 높이
+        let liabilitiesHeight, equityHeight;
+        
+        if (total > 0) {
+            liabilitiesHeight = Math.max(minBoxHeight, (liabilities / total) * totalHeight);
+            equityHeight = Math.max(minBoxHeight, (equity / total) * totalHeight);
+            
+            // 전체 높이가 totalHeight를 초과하지 않도록 조정
+            const currentTotal = liabilitiesHeight + equityHeight;
+            if (currentTotal > totalHeight) {
+                const ratio = totalHeight / currentTotal;
+                liabilitiesHeight = Math.max(minBoxHeight, liabilitiesHeight * ratio);
+                equityHeight = Math.max(minBoxHeight, equityHeight * ratio);
+            }
+        } else {
+            liabilitiesHeight = totalHeight / 2;
+            equityHeight = totalHeight / 2;
+        }
+        
+        // HTML 생성
+        container.innerHTML = `
+            <div class="balance-sheet-box-container">
+                <!-- 좌측: 자산 -->
+                <div class="balance-sheet-side">
+                    <div class="balance-sheet-title">자산 (Assets)</div>
+                    <div class="balance-sheet-box assets-box" style="height: ${totalHeight}px; min-height: ${totalHeight}px;" data-box-height="${totalHeight}">
+                        <div class="box-label">자산총계</div>
+                        <div class="box-amount">
+                            <div class="box-amount-main">${this.formatAmount(assets)}</div>
+                            <div class="box-amount-sub">100%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 우측: 부채 + 자본 -->
+                <div class="balance-sheet-side">
+                    <div class="balance-sheet-title">부채 + 자본</div>
+                    <div class="liabilities-section" style="height: ${totalHeight}px;">
+                        <div class="balance-sheet-box liabilities-box" style="height: ${liabilitiesHeight}px; min-height: ${minBoxHeight}px; flex-shrink: 0;" data-box-height="${liabilitiesHeight}">
+                            <div class="box-label">부채</div>
+                            <div class="box-amount">
+                                <div class="box-amount-main">${this.formatAmount(liabilities)}</div>
+                                <div class="box-amount-sub">${liabilitiesPercent}%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="balance-sheet-box equity-box" style="height: ${equityHeight}px; min-height: ${minBoxHeight}px; flex-shrink: 0;" data-box-height="${equityHeight}">
+                            <div class="box-label">자본</div>
+                            <div class="box-amount">
+                                <div class="box-amount-main">${this.formatAmount(equity)}</div>
+                                <div class="box-amount-sub">${equityPercent}%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 등식 검증 표시 -->
+            <div class="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
+                <div class="text-center">
+                    <div class="text-sm text-slate-600 mb-2">재무상태표 기본 등식 검증</div>
+                    <div class="text-lg font-semibold">
+                        ${this.formatAmount(assets)} = ${this.formatAmount(liabilities)} + ${this.formatAmount(equity)}
+                    </div>
+                    <div class="text-sm mt-2 ${Math.abs(assets - (liabilities + equity)) < 1000 ? 'text-green-600' : 'text-red-600'}">
+                        ${Math.abs(assets - (liabilities + equity)) < 1000 ? '✅ 등식이 일치합니다' : '⚠️ 등식에 차이가 있습니다'}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 박스 크기에 따른 폰트 크기 조정
+        this.adjustFontSizeByBoxHeight();
+    }
+
+    /**
+     * 박스 높이에 따른 폰트 크기 자동 조정
+     */
+    adjustFontSizeByBoxHeight() {
+        const boxes = document.querySelectorAll('.balance-sheet-box[data-box-height]');
+        
+        boxes.forEach(box => {
+            const height = parseInt(box.getAttribute('data-box-height'));
+            const label = box.querySelector('.box-label');
+            const mainAmount = box.querySelector('.box-amount-main');
+            const subAmount = box.querySelector('.box-amount-sub');
+            
+            // 높이에 따른 폰트 크기 계산 (80px ~ 350px 범위)
+            let labelSize, mainSize, subSize;
+            
+            if (height >= 200) {
+                // 큰 박스 (200px 이상)
+                labelSize = '1rem';
+                mainSize = '1.5rem';
+                subSize = '1rem';
+            } else if (height >= 150) {
+                // 중간 박스 (150px ~ 200px)
+                labelSize = '0.9rem';
+                mainSize = '1.3rem';
+                subSize = '0.9rem';
+            } else if (height >= 120) {
+                // 작은 박스 (120px ~ 150px)
+                labelSize = '0.8rem';
+                mainSize = '1.1rem';
+                subSize = '0.8rem';
+            } else {
+                // 매우 작은 박스 (120px 미만)
+                labelSize = '0.7rem';
+                mainSize = '0.9rem';
+                subSize = '0.7rem';
+            }
+            
+            // 폰트 크기 적용
+            if (label) label.style.fontSize = labelSize;
+            if (mainAmount) mainAmount.style.fontSize = mainSize;
+            if (subAmount) subAmount.style.fontSize = subSize;
+            
+            // 매우 작은 박스의 경우 패딩도 조정
+            if (height < 120) {
+                box.style.padding = '0.5rem';
+            } else if (height < 150) {
+                box.style.padding = '1rem';
             }
         });
     }
@@ -1053,6 +1202,31 @@ class FinancialVisualizer {
         }
 
         return formatted;
+    }
+
+    /**
+     * 금액 포맷팅 (간단한 형태)
+     */
+    formatAmount(num) {
+        if (!num || num === 0) return '0';
+        
+        const absNum = Math.abs(num);
+        
+        if (absNum >= 1000000000000) {
+            return (num / 1000000000000).toFixed(1) + '조';
+        } else if (absNum >= 100000000) {
+            return (num / 100000000).toFixed(1) + '억';
+        } else {
+            return (num / 100000000).toFixed(2) + '억';
+        }
+    }
+
+    /**
+     * 금액을 원 단위로 포맷팅
+     */
+    formatAmountInWon(num) {
+        if (!num || num === 0) return '0원';
+        return num.toLocaleString() + '원';
     }
 }
 
